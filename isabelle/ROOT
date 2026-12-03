@@ -1,0 +1,5 @@
+session GEP = HOL +
+  theories
+    Phase1_AlbertAlgebra
+    Phase3_Security
+    Phase4_Optimization
