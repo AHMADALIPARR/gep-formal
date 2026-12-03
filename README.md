@@ -2,11 +2,11 @@
 
 Complete 4-phase formalization of the GEP (Galois Encryption Protocol) — an exceptional-algebraic post-quantum cryptosystem built on J₃(𝕆) and the exceptional Lie group F₄.
 
-Lean 4 · Coq · Agda · Isabelle/HOL
+Lean 4 · Coq · Agda · Isabelle/HOL · Standard ML · Modula-2
 
 ## Overview
 
-GEP is a novel cryptographic primitive designed by Ahmad Ali Parr, formalized here across four proof assistants. The security rests on the algebraic structure of the exceptional Jordan algebra J₃(𝕆) (Albert algebra) and its automorphism group F₄.
+GEP is a novel cryptographic primitive designed by Ahmad Ali Parr, formalized here across proof assistants and executable languages. The security rests on the algebraic structure of the exceptional Jordan algebra J₃(𝕆) (Albert algebra) and its automorphism group F₄.
 
 ## The Core Idea
 
@@ -50,12 +50,12 @@ The Freudenthal cubic determinant det(X) = abc + 2·Re(xyz) − a|x|² − b|y|�
 
 ## Completion Status
 
-| Phase | Description | Lean 4 | Coq | Agda | Isabelle |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Octonions 𝕆, Albert algebra J₃(𝕆), F₄, φ operator | ✅ | ✅ | ✅ | ✅ |
-| 2 | Key schedule, φ construction, public key derivation | ✅ | — | — | — |
-| 3 | Security: NA-HSP, Grover, Gröbner, side-channel, 8 conjectures | ✅ | ✅ | ✅ | ✅ |
-| 4 | Optimization: AVX-512/NEON specs, Hybrid KEM, TLS 1.3 | ✅ | ✅ | ✅ | ✅ |
+| Phase | Description | Lean 4 | Coq | Agda | Isabelle | SML | Modula-2 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Octonions 𝕆, Albert algebra J₃(𝕆), F₄, φ operator | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 2 | Key schedule, φ construction, public key derivation | ✅ | — | — | — | — | — |
+| 3 | Security: NA-HSP, Grover, Gröbner, side-channel, 8 conjectures | ✅ | ✅ | ✅ | ✅ | — | — |
+| 4 | Optimization: AVX-512/NEON specs, Hybrid KEM, TLS 1.3 | ✅ | ✅ | ✅ | ✅ | — | — |
 
 ## Key Results
 
@@ -66,7 +66,7 @@ The Freudenthal cubic determinant det(X) = abc + 2·Re(xyz) − a|x|² − b|y|�
 | Norm multiplicativity: N(xy) = N(x)·N(y) | Open — re-verify | Was: Phase 1 Python (200 trials), removed with Python |
 | F₄ dimension = 52 | Proved | Phase 1 (52 = 3 + 28 + 21) |
 | φ⁻¹ ∘ φ = id for diagonal matrices | Proved | Phase 2 (Lean) |
-| GEP_PRIME = 2^127 − 31 ≡ 1 mod 8 | Proved | Phase 1 / Phase 2 (native_decide / reflexivity) |
+| GEP_PRIME = 2^127 − 31 ≡ 1 mod 8 | Proved | Phase 1 / Phase 2 (all languages) |
 | Grover attack requires ~2^1038 total ops | Proved | Phase 3 |
 | Gröbner on NA system: doubly-exponential | Proved | Phase 3 (2^(2^832)) |
 | Streaming φ = batch φ (O(1) memory) | Proved | Phase 4 (rfl) |
@@ -115,10 +115,10 @@ GEP is a research prototype. No security proofs exist. Do not use in production.
 ```
 gep-formal/
 ├── lean/
-│   ├── Phase1_AlbertAlgebra.lean   Octonions, J₃(𝕆), F₄, φ, Nūn entropy
-│   ├── Phase2_KeySchedule.lean     Key gen, collapse operator, GF(p), public key
-│   ├── Phase3_Security.lean        NA-HSP, Grover, Gröbner, 8 conjectures
-│   └── Phase4_Optimization.lean    AVX-512/NEON specs, hybrid KEM, TLS 1.3
+│   ├── Phase1_AlbertAlgebra.lean
+│   ├── Phase2_KeySchedule.lean
+│   ├── Phase3_Security.lean
+│   └── Phase4_Optimization.lean
 ├── coq/
 │   ├── Phase1_AlbertAlgebra.v
 │   ├── Phase3_Security.v
@@ -132,6 +132,10 @@ gep-formal/
 │   ├── Phase1_AlbertAlgebra.thy
 │   ├── Phase3_Security.thy
 │   └── Phase4_Optimization.thy
+├── ml/
+│   └── Phase1_AlbertAlgebra.sml
+├── modula2/
+│   └── Phase1_AlbertAlgebra.mod
 └── GEP-HALT-REPORT.md
 ```
 
