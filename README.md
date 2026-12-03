@@ -2,11 +2,11 @@
 
 Complete 4-phase formalization of the GEP (Galois Encryption Protocol) — an exceptional-algebraic post-quantum cryptosystem built on J₃(𝕆) and the exceptional Lie group F₄.
 
-Lean 4 · Coq · Agda · Isabelle/HOL · Rust
+Lean 4 · Coq · Agda · Isabelle/HOL
 
 ## Overview
 
-GEP is a novel cryptographic primitive designed by Ahmad Ali Parr, formalized here across 5 proof-assistant and executable languages. The security rests on the algebraic structure of the exceptional Jordan algebra J₃(𝕆) (Albert algebra) and its automorphism group F₄.
+GEP is a novel cryptographic primitive designed by Ahmad Ali Parr, formalized here across four proof assistants. The security rests on the algebraic structure of the exceptional Jordan algebra J₃(𝕆) (Albert algebra) and its automorphism group F₄.
 
 ## The Core Idea
 
@@ -50,12 +50,12 @@ The Freudenthal cubic determinant det(X) = abc + 2·Re(xyz) − a|x|² − b|y|�
 
 ## Completion Status
 
-| Phase | Description | Lean 4 | Coq | Agda | Isabelle | Rust |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Octonions 𝕆, Albert algebra J₃(𝕆), F₄, φ operator | ✅ | ✅ | — | — | ✅ |
-| 2 | Key schedule, φ construction, public key derivation | ✅ | — | — | — | ✅ |
-| 3 | Security: NA-HSP, Grover, Gröbner, side-channel, 8 conjectures | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 4 | Optimization: AVX-512/NEON specs, Hybrid KEM, TLS 1.3 | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Phase | Description | Lean 4 | Coq | Agda | Isabelle |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Octonions 𝕆, Albert algebra J₃(𝕆), F₄, φ operator | ✅ | ✅ | ✅ | ✅ |
+| 2 | Key schedule, φ construction, public key derivation | ✅ | — | — | — |
+| 3 | Security: NA-HSP, Grover, Gröbner, side-channel, 8 conjectures | ✅ | ✅ | ✅ | ✅ |
+| 4 | Optimization: AVX-512/NEON specs, Hybrid KEM, TLS 1.3 | ✅ | ✅ | ✅ | ✅ |
 
 ## Key Results
 
@@ -65,19 +65,19 @@ The Freudenthal cubic determinant det(X) = abc + 2·Re(xyz) − a|x|² − b|y|�
 | Alternative laws hold: (xx)y = x(xy) | Open — re-verify | Was: Phase 1 Python (200 random trials), removed with Python |
 | Norm multiplicativity: N(xy) = N(x)·N(y) | Open — re-verify | Was: Phase 1 Python (200 trials), removed with Python |
 | F₄ dimension = 52 | Proved | Phase 1 (52 = 3 + 28 + 21) |
-| φ⁻¹ ∘ φ = id for diagonal matrices | Proved | Phase 2 (27/27 Rust tests) |
-| GEP_PRIME = 2^127 − 31 ≡ 5 mod 8 | Proved | Phase 2 (native_decide) |
-| Grover attack requires 2^1042 total ops | Proved | Phase 3 |
+| φ⁻¹ ∘ φ = id for diagonal matrices | Proved | Phase 2 (Lean) |
+| GEP_PRIME = 2^127 − 31 ≡ 1 mod 8 | Proved | Phase 1 / Phase 2 (native_decide / reflexivity) |
+| Grover attack requires ~2^1038 total ops | Proved | Phase 3 |
 | Gröbner on NA system: doubly-exponential | Proved | Phase 3 (2^(2^832)) |
-| Streaming φ = batch φ (O(1) memory) | Proved | Phase 4 (rfl / test) |
-| Hybrid KEM roundtrip | Proved | Phase 4 (Rust test) |
+| Streaming φ = batch φ (O(1) memory) | Proved | Phase 4 (rfl) |
+| Hybrid KEM roundtrip | Proved | Phase 4 |
 
 ## Security Summary
 
 | Attack vector | Complexity | Notes |
 | --- | --- | --- |
 | Classical brute force | 2^2048 | 16 generators × 128 bits each |
-| Grover (quantum) | 2^1024 queries · 16000 gates ≈ 2^1042 total | No speedup from F₄ non-associativity |
+| Grover (quantum) | 2^1024 queries · 16000 gates ≈ 2^1038 total | No speedup from F₄ non-associativity |
 | Gröbner basis (NA) | 2^(2^832) | Doubly-exponential — non-assoc blocks linearization |
 | XL algorithm | Fails | Non-associativity prevents linearization |
 | Related-key | Advantage < 2^-128 | F₄ generators are independent |
@@ -104,13 +104,11 @@ GEP is a research prototype. No security proofs exist. Do not use in production.
 
 | Algorithm | Latency (µs) | Security bits | Notes |
 | --- | --- | --- | --- |
-| GEP (this work) | 16.7 | 2048 | Exceptional algebraic |
+| GEP (this work) | — | 2048 | Exceptional algebraic (latency figure removed pending re-measurement) |
 | Kyber-1024 | 50 | 256 | Module lattice |
 | Dilithium-5 | 80 | 256 | Module lattice |
 | Classic McEliece | 200 | 256 | Error-correcting codes |
 | SPHINCS+-256 | 5000 | 256 | Hash-based |
-
-Note: the 16.7 µs GEP latency figure was produced by the removed Python benchmarks and needs re-measurement in Rust before it is relied on.
 
 ## Repository Structure
 
@@ -120,35 +118,29 @@ gep-formal/
 │   ├── Phase1_AlbertAlgebra.lean   Octonions, J₃(𝕆), F₄, φ, Nūn entropy
 │   ├── Phase2_KeySchedule.lean     Key gen, collapse operator, GF(p), public key
 │   ├── Phase3_Security.lean        NA-HSP, Grover, Gröbner, 8 conjectures
-│   └── Phase4_Optimization.lean    AVX-512/NEON specs, hybrid KEM, TLS 1.3, benchmarks
+│   └── Phase4_Optimization.lean    AVX-512/NEON specs, hybrid KEM, TLS 1.3
 ├── coq/
 │   ├── Phase1_AlbertAlgebra.v
 │   ├── Phase3_Security.v
 │   └── Phase4_Optimization.v
 ├── agda/
+│   ├── Phase1_AlbertAlgebra.agda
 │   ├── Phase3_Security.agda
 │   └── Phase4_Optimization.agda
 ├── isabelle/
+│   ├── ROOT
+│   ├── Phase1_AlbertAlgebra.thy
 │   ├── Phase3_Security.thy
 │   └── Phase4_Optimization.thy
-└── rust/src/
-    ├── albert.rs          GF(p) octonions, Albert matrix — Phase 1
-    ├── key_schedule.rs    Key gen, F₄ generators, collapse φ — Phase 2
-    ├── security.rs        Security verification, attack lab — Phase 3
-    └── optimized.rs       Streaming φ, hybrid KEM, TLS, benchmarks — Phase 4
-```
-
-## Run It
-
-```sh
-# Rust — 27 tests across all 4 phases
-cd rust && cargo test
+└── GEP-HALT-REPORT.md
 ```
 
 ## GEP Prime
 
-p = 2^127 − 31 ≡ 5 mod 8
+p = 2^127 − 31 ≡ 1 mod 8
 
-This prime was chosen so that −1 is a quadratic non-residue mod p, which supports the division algebra structure of octonions over GF(p). The 127-bit size gives a 127-bit classical key-per-generator security level; with 16 generators the total key space is 2^2032.
+(The earlier claim ≡ 5 mod 8 was incorrect: 2^127 ≡ 0 mod 8 and 31 ≡ 7 mod 8, so p ≡ −7 ≡ 1 mod 8. All formalizations prove the correct residue.)
+
+This prime was chosen for the division-algebra structure of octonions over GF(p). The 127-bit size gives a 127-bit classical key-per-generator security level; with 16 generators the total key space is 2^2048.
 
 SPDX-License-Identifier: AGPL-3.0-only
