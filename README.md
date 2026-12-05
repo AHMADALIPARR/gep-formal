@@ -64,7 +64,6 @@ gep-formal/
 │   └── Phase1_AlbertAlgebra.sml
 ├── modula2/
 │   └── Phase1_AlbertAlgebra.mod
-├── GEP-HALT-REPORT.md
 └── LICENSE
 ```
 
@@ -199,7 +198,6 @@ All arithmetic in the formalizations is exact. Octonions are 8-tuples over $\mat
 | `hardware/minibox.c` | 37 | 4-bit mini-box candidate screening |
 | `hardware/Makefile` | 28 | `make -C hardware` runs sim and screening |
 | `hardware/SBOM.cdx.json` | — | CycloneDX 1.5 software bill of materials |
-| `GEP-HALT-REPORT.md` | — | Halt conditions and gate record for the formalization |
 | `LICENSE` | — | AGPL-3.0-only |
 
 ## Hardware: AES core and the S-box tweak
