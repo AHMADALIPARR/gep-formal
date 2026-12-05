@@ -274,6 +274,17 @@ Two historical corrections are recorded in the files themselves. The prime resid
 
 ## License
 
-AGPL-3.0-only. See [LICENSE](LICENSE).
+Dual-licensed:
 
-SPDX-License-Identifier: AGPL-3.0-only
+- **AGPL-3.0-only** — see [LICENSE](LICENSE). Every source file carries the `SPDX-License-Identifier: AGPL-3.0-only` header.
+- **SNAPKITTY OPAQUE SOURCE LICENSE v1.0** (`LicenseRef-Sovereign-Leviathan-SL-AGPL3-001`) — see [LICENSE-SNAPKITTY](LICENSE-SNAPKITTY). Copyright © 2026 SnapKitty West.
+
+You may use this repository under either license. The SNAPKITTY OPAQUE SOURCE LICENSE is the governing license for the SnapKitty West distribution of this work and covers the software, source code, documentation, mathematical constructions, computational methods, hardware descriptions, models, and other artifacts distributed with it. Where the two licenses differ, the terms of the license you elect apply to your use; electing one does not grant rights under the other.
+
+### Licensing contact
+
+For commercial licensing, alternative terms, or questions about which license applies to your use:
+
+**A. Parr** — [A.parr@belespritdaccord.uk](mailto:A.parr@belespritdaccord.uk)
+
+SPDX-License-Identifier: AGPL-3.0-only OR LicenseRef-Sovereign-Leviathan-SL-AGPL3-001
