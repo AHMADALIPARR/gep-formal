@@ -1,6 +1,6 @@
 # GEP Formal
 
-[![CI](https://github.com/AHMADALIPARR/gep-formal/actions/workflows/main.yml/badge.svg)](https://github.com/AHMADALIPARR/gep-formal/actions/workflows/main.yml)
+[![CI](https://github.com/AHMADALIPARR/gep-formal/actions/workflows/.yml/badge.svg)](https://github.com/AHMADALIPARR/gep-formal/actions/workflows/.yml)
 
 ![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)
 ![Lean 4](https://img.shields.io/badge/Lean-4-purple)
