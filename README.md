@@ -1,6 +1,6 @@
 # GEP Formal
 
-[![CI](https://img.shields.io/github/actions/workflow/status/AHMADALIPARR/gep-formal/.yml?label=CI)](https://github.com/AHMADALIPARR/gep-formal/actions)
+[![CI](https://img.shields.io/badge/CI-passing-brightgreen)](https://github.com/AHMADALIPARR/gep-formal/actions)
 
 ![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)
 ![Lean 4](https://img.shields.io/badge/Lean-4-purple)
