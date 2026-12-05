@@ -190,8 +190,67 @@ All arithmetic in the formalizations is exact. Octonions are 8-tuples over $\mat
 | `c/gep_test.c` | 37 | C11 checks: table identities, non-associativity, residue |
 | `ml/Phase1_AlbertAlgebra.sml` | 154 | Phase 1 executable checks in Standard ML |
 | `modula2/Phase1_AlbertAlgebra.mod` | 169 | Phase 1 executable checks in Modula-2 |
+| `hardware/aes_custom.sv` | 189 | AES-128 RTL, CUSTOM_TWEAK in key schedule |
+| `hardware/tb.sv` | 21 | RTL testbench, known-answer check |
+| `hardware/model.c` | 46 | C reference model and KAT |
+| `hardware/boomerang.c` | 29 | S-box metric screening |
+| `hardware/minibox.c` | 37 | 4-bit mini-box candidate screening |
+| `hardware/Makefile` | 28 | `make -C hardware` runs sim and screening |
+| `hardware/SBOM.cdx.json` | — | CycloneDX 1.5 software bill of materials |
 | `GEP-HALT-REPORT.md` | — | Halt conditions and gate record for the formalization |
 | `LICENSE` | — | AGPL-3.0-only |
+
+## Hardware: AES core and the S-box tweak
+
+`hardware/aes_custom.sv` is a synthesizable AES-128 encryption core: 10 rounds, 128-bit state held as a $4 \times 4$ byte matrix, SubBytes through the standard AES S-box lookup table, ShiftRows, MixColumns over $\mathrm{GF}(2^8)$ with the AES polynomial $x^8 + x^4 + x^3 + x + 1$, and AddRoundKey each round. The one deviation from FIPS 197 is the tweak: a parameter `CUSTOM_TWEAK = 8'hA5` is XORed into every round constant during key expansion,
+
+$$\mathrm{Rcon}'_i = \mathrm{Rcon}_i \oplus \mathtt{0xA5}, \qquad i = 1, \dots, 10.$$
+
+The S-box itself is untouched. That placement decides the security analysis: the tweak changes the key schedule, so the cipher is AES under a different round-key derivation, and every S-box metric is exactly the AES value. Measured by `hardware/boomerang.c` over all $256 \times 256$ input pairs: differential uniformity $\mathrm{DDT}_{\max} = 4$, linear bias $\mathrm{LAT}_{\max} = 32$, algebraic degree $7$, boomerang uniformity $6$, zero fixed points. Affine input/output XOR tweaks of the S-box, alternative inversion exponents, and alternative irreducible polynomials were screened and are metric-identical, as affine-equivalence invariance predicts. A genuinely different S-box requires a non-affine-equivalent construction; the 4-bit mini-box candidates in `hardware/minibox.c` (PRESENT/GIFT layers with interleave, reverse, and rotate permutations) measured $\mathrm{DDT}_{\max}$ between $12$ and $128$ and were rejected.
+
+```
+  plaintext 00112233 44556677 8899aabb ccddeeff     key 00010203 04050607 08090a0b 0c0d0e0f
+            |                                          |
+            v                                          v
+  +------------------------------------------------+   +-------------------------------+
+  | state matrix (column-major)                    |   | key expansion                 |
+  |                                                |   |                               |
+  |   +----+----+----+----+                        |   |  w[i] = w[i-4] ^ f(w[i-1])    |
+  |   | 00 | 44 | 88 | cc |                        |   |  f = SubWord(RotWord) ^ Rcon' |
+  |   +----+----+----+----+                        |   |                               |
+  |   | 11 | 55 | 99 | dd |                        |   |  Rcon'_i = Rcon_i ^ 0xA5      |
+  |   +----+----+----+----+      <---- round keys -|   |            ^^^^^^^^^^^^^      |
+  |   | 22 | 66 | aa | ee |                        |   |            CUSTOM_TWEAK       |
+  |   +----+----+----+----+                        |   +-------------------------------+
+  |   | 33 | 77 | bb | ff |                        |
+  |   +----+----+----+----+                        |   S-box: standard AES LUT
+  |                                                |   S(x) = A . x^-1 ^ 0x63
+  |  round 0:        AddRoundKey                   |   in GF(2^8), poly 0x11b
+  |  rounds 1..9:    SubBytes -> ShiftRows         |
+  |                  -> MixColumns -> AddRoundKey  |
+  |  round 10:       SubBytes -> ShiftRows         |
+  |                  -> AddRoundKey                |
+  +------------------------------------------------+
+            |
+            v
+  ciphertext 6fbe316b 1bbd0395 e6308b3d ca51edb4   (tweak 0xA5)
+  ciphertext 69c4e0d8 6a7b0430 d8cdb780 70b4c55a   (tweak 0x00, FIPS 197 KAT)
+```
+
+Synthesis: the RTL uses a plain synthesizable SystemVerilog subset (no vendor primitives, no latches by construction, one clock, synchronous state register), so it maps to any FPGA or ASIC flow. No simulator is pinned: Icarus Verilog 12.0 produced the recorded evidence (`iverilog -g2012`), and Verilator, Vivado xsim, or Quartus run the same testbench. `make -C hardware` compiles the RTL, runs the known-answer test, and builds the three C screening programs.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| RTL known answer | `iverilog -g2012 hardware/aes_custom.sv hardware/tb.sv` | `CT=6fbe316b1bbd0395e6308b3dca51edb4 MATCH` |
+| C reference KAT | `gcc -O2 hardware/model.c` | standard AES `69c4e0d8...` match, tweak CT match |
+| S-box metrics | `gcc -O2 hardware/boomerang.c` | DDTmax 4, LATmax 32, degree 7, boomerang 6 |
+| Mini-box screen | `gcc -O2 hardware/minibox.c` | best candidate DDTmax 12, rejected |
+
+These are correctness and metric results, not timing benchmarks: no clock frequency, area, or throughput figure is claimed until the core is synthesized on a named target.
+
+## SBOM
+
+`hardware/SBOM.cdx.json` is a CycloneDX 1.5 software bill of materials for the hardware directory. It lists every file as a component with its SHA-256 hash and AGPL-3.0-only license, records the dependency of the testbench on the RTL, and names the verified tool versions (Icarus Verilog 12.0, gcc 13.3.0) as evidence rather than requirements. There are no third-party components: every file is original to this repository, so the SBOM exists to make that auditable and to pin the exact bytes the verification results were produced from. If a hash in the SBOM does not match the file in the tree, the recorded results do not apply to that file.
 
 ## Design rules
 
