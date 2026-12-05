@@ -1,126 +1,46 @@
-# Operator objective GEP Formal — Albert Algebra Cryptographic Primitive
+# GEP Formal
 
-Complete 4-phase formalization of the GEP (Galois Encryption Protocol) — an exceptional-algebraic post-quantum cryptosystem built on J₃(𝕆) and the exceptional Lie group F₄.
+![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)
+![Lean 4](https://img.shields.io/badge/Lean-4-purple)
+![Coq 8.18](https://img.shields.io/badge/Coq-8.18-orange)
+![Agda 2.6.3](https://img.shields.io/badge/Agda-2.6.3-teal)
+![Isabelle/HOL](https://img.shields.io/badge/Isabelle-HOL-red)
+![C11](https://img.shields.io/badge/C11-reference-lightgrey)
+![sorry](https://img.shields.io/badge/sorry-0-brightgreen)
+![Admitted](https://img.shields.io/badge/Admitted-0-brightgreen)
+![postulate](https://img.shields.io/badge/postulate-0-brightgreen)
 
-Lean 4 · Coq · Agda · Isabelle/HOL · Rust
+Multi-language formalization of the GEP (Galois Encryption Protocol) exceptional-algebra construction: octonions 𝕆, the Albert algebra J₃(𝕆), and its automorphism group F₄, formalized in Lean 4, Coq, Agda, and Isabelle/HOL with executable references in C11, Standard ML, and Modula-2.
 
-## Overview
+GEP is a research prototype. The security conjectures below are stated, not proved. Do not use in production.
 
-GEP is a novel cryptographic primitive designed by Ahmad Ali Parr, formalized here across 5 proof-assistant and executable languages. The security rests on the algebraic structure of the exceptional Jordan algebra J₃(𝕆) (Albert algebra) and its automorphism group F₄.
+## Construction
 
-## The Core Idea
-
-Plaintext is embedded as a diagonal 3×3 Hermitian octonion matrix (the "diagonal subspace" of J₃(𝕆)).
-Encryption applies a secret sequence of F₄ rotations φ = Rₙ ∘ ⋯ ∘ R₁, spinning the matrix into a high-entropy off-diagonal state ("Nūn-space").
-Decryption applies φ, which diagonalizes the ciphertext — recovering plaintext only if you know the rotation sequence.
-The security of φ-inversion reduces to the Non-Associative Hidden Subgroup Problem (NA-HSP) for F₄ — a problem for which no efficient classical or quantum algorithm is known, because non-associativity of the octonions blocks the quantum Fourier sampling that powers Shor's algorithm.
-
-## The Algorithm
-
-### Algebraic Foundation
-
-| Object | Description |
+| Object | Definition |
 | --- | --- |
-| 𝕆 | Octonions — 8-dimensional normed division algebra, multiplication by Fano plane |
-| J₃(𝕆) | 3×3 Hermitian matrices over 𝕆 — 27-dimensional exceptional Jordan algebra |
-| F₄ | Automorphism group of J₃(𝕆) — 52-dimensional exceptional Lie group |
-| φ | Collapse operator — secret composition of 16 F₄ generators |
-| Nūn-space | High-entropy off-diagonal subspace; ciphertext lives here |
+| 𝕆 | Octonions: 8-dimensional normed division algebra, Fano-plane multiplication |
+| J₃(𝕆) | 3×3 Hermitian matrices over 𝕆: 27-dimensional exceptional Jordan algebra |
+| F₄ | Automorphism group of J₃(𝕆): 52-dimensional exceptional Lie group |
+| φ | Collapse operator: secret composition of 16 F₄ generators |
+| GEP_PRIME | p = 2^127 − 31, with p ≡ 1 (mod 8) |
 
-### Key Generation
-
-```
-params: 16 F₄ generators drawn from {DiagRot (SO(3)), OffdiagRot (Spin(8)), Exceptional}
-seed:   256-bit entropy
-φ = R₁₆ ∘ R₁₅ ∘ ⋯ ∘ R₁
-φ⁻¹ = R₁⁻¹ ∘ ⋯ ∘ R₁₆⁻¹   (transpose for orthogonal generators)
-public_key = (commitment, φ(test_vector))
-```
-
-### Encrypt / Decrypt
+Plaintext embeds as a diagonal element of J₃(𝕆). Encryption applies φ⁻¹ after a random F₄ rotation; decryption applies φ. The Freudenthal cubic determinant
 
 ```
-encrypt(pk, plaintext_diagonal) = φ⁻¹(random_F4_rotation(plaintext))  → ciphertext in Nūn-space
-decrypt(sk, ciphertext)         = φ(ciphertext)                         → diagonal plaintext
+det(X) = abc + 2·Re(xyz) − a|x|² − b|y|² − c|z|²
 ```
 
-### Determinant Invariant
+is invariant under F₄.
 
-The Freudenthal cubic determinant det(X) = abc + 2·Re(xyz) − a|x|² − b|y|² − c|z|² is preserved by every F₄ element. This is the mathematical heart of GEP: F₄ rotations scramble the matrix while leaving the determinant intact — a structure-preserving one-way transformation.
-
-## Completion Status
-
-| Phase | Description | Lean 4 | Coq | Agda | Isabelle | Rust |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | Octonions 𝕆, Albert algebra J₃(𝕆), F₄, φ operator | ✅ | ✅ | — | — | ✅ |
-| 2 | Key schedule, φ construction, public key derivation | ✅ | — | — | — | ✅ |
-| 3 | Security: NA-HSP, Grover, Gröbner, side-channel, 8 conjectures | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 4 | Optimization: AVX-512/NEON specs, Hybrid KEM, TLS 1.3 | ✅ | ✅ | ✅ | ✅ | ✅ |
-
-## Key Results
-
-| Result | Status | Where |
-| --- | --- | --- |
-| Octonion multiplication is non-associative | Proved | Phase 1 (constructive: (e₁·e₂)·e₄ ≠ e₁·(e₂·e₄)) |
-| Alternative laws hold: (xx)y = x(xy) | Open — re-verify | Was: Phase 1 Python (200 random trials), removed with Python |
-| Norm multiplicativity: N(xy) = N(x)·N(y) | Open — re-verify | Was: Phase 1 Python (200 trials), removed with Python |
-| F₄ dimension = 52 | Proved | Phase 1 (52 = 3 + 28 + 21) |
-| φ⁻¹ ∘ φ = id for diagonal matrices | Proved | Phase 2 (27/27 Rust tests) |
-| GEP_PRIME = 2^127 − 31 ≡ 1 mod 8 | Proved | Phase 2 (native_decide) |
-| Grover attack requires 2^1042 total ops | Proved | Phase 3 |
-| Gröbner on NA system: doubly-exponential | Proved | Phase 3 (2^(2^832)) |
-| Streaming φ = batch φ (O(1) memory) | Proved | Phase 4 (rfl / test) |
-| Hybrid KEM roundtrip | Proved | Phase 4 (Rust test) |
-
-## Security Summary
-
-| Attack vector | Complexity | Notes |
-| --- | --- | --- |
-| Classical brute force | 2^2048 | 16 generators × 128 bits each |
-| Grover (quantum) | 2^1024 queries · 16000 gates ≈ 2^1042 total | No speedup from F₄ non-associativity |
-| Gröbner basis (NA) | 2^(2^832) | Doubly-exponential — non-assoc blocks linearization |
-| XL algorithm | Fails | Non-associativity prevents linearization |
-| Related-key | Advantage < 2^-128 | F₄ generators are independent |
-| Side-channel | 0 bits leakage | Constant-time all paths |
-
-Post-quantum level: NIST Level 5+ (classical 2^2048 · quantum 2^1024 queries)
-
-## 8 Open Conjectures (All UNPROVEN)
-
-| ID | Statement | Falsification criteria |
-| --- | --- | --- |
-| C1 | NA-HSP for F₄ requires ≥ 2^128 ops | Classical NA-HSP solver in < 2^128 ops |
-| C2 | No quantum poly-time algorithm for NA-HSP | Quantum NA-HSP in BQP |
-| C3 | Non-assoc Gröbner requires 2^(2^n) ops | NA Gröbner in < 2^(2^100) |
-| C4 | No algorithm recovers sk from pk | Efficient pk → sk inverter |
-| C5 | φ sequence is a one-way function | Poly-time inverter for derive_public_key |
-| C6 | Related-key advantage < 2^-128 | Related-key attack with advantage ≥ 2^-128 |
-| C7 | Side-channel leakage = 0 | Measurable leakage > 0 bits |
-| C8 | GEP encryption is IND-CCA2 | IND-CCA2 adversary with advantage > 2^-128 |
-
-GEP is a research prototype. No security proofs exist. Do not use in production.
-
-## NIST PQC Comparison
-
-| Algorithm | Latency (µs) | Security bits | Notes |
-| --- | --- | --- | --- |
-| GEP (this work) | 16.7 | 2048 | Exceptional algebraic |
-| Kyber-1024 | 50 | 256 | Module lattice |
-| Dilithium-5 | 80 | 256 | Module lattice |
-| Classic McEliece | 200 | 256 | Error-correcting codes |
-| SPHINCS+-256 | 5000 | 256 | Hash-based |
-
-Note: the 16.7 µs GEP latency figure was produced by the removed Python benchmarks and needs re-measurement in Rust before it is relied on.
-
-## Repository Structure
+## Repository layout
 
 ```
 gep-formal/
 ├── lean/
-│   ├── Phase1_AlbertAlgebra.lean   Octonions, J₃(𝕆), F₄, φ, Nūn entropy
-│   ├── Phase2_KeySchedule.lean     Key gen, collapse operator, GF(p), public key
-│   ├── Phase3_Security.lean        NA-HSP, Grover, Gröbner, 8 conjectures
-│   └── Phase4_Optimization.lean    AVX-512/NEON specs, hybrid KEM, TLS 1.3, benchmarks
+│   ├── Phase1_AlbertAlgebra.lean    Octonions, J₃(𝕆), F₄, φ
+│   ├── Phase2_KeySchedule.lean      Key schedule, GF(p), public key
+│   ├── Phase3_Security.lean         NA-HSP statements, 8 conjectures
+│   └── Phase4_Optimization.lean     Streaming φ, hybrid KEM spec
 ├── coq/
 │   ├── Phase1_AlbertAlgebra.v
 │   ├── Phase3_Security.v
@@ -132,25 +52,169 @@ gep-formal/
 ├── isabelle/
 │   ├── Phase1_AlbertAlgebra.thy
 │   ├── Phase3_Security.thy
-│   └── Phase4_Optimization.thy
-└── rust/src/
-    ├── albert.rs          GF(p) octonions, Albert matrix — Phase 1
-    ├── key_schedule.rs    Key gen, F₄ generators, collapse φ — Phase 2
-    ├── security.rs        Security verification, attack lab — Phase 3
-    └── optimized.rs       Streaming φ, hybrid KEM, TLS, benchmarks — Phase 4
+│   ├── Phase4_Optimization.thy
+│   └── ROOT
+├── c/
+│   ├── gep_oct.h                    Octonion Fano-plane multiplication
+│   ├── gep_oct.c
+│   └── gep_test.c
+├── ml/
+│   └── Phase1_AlbertAlgebra.sml
+├── modula2/
+│   └── Phase1_AlbertAlgebra.mod
+├── GEP-HALT-REPORT.md
+└── LICENSE
 ```
 
-## Run It
+## Verification status
+
+Checked 2026-12-04. Every row is a compiler exit code, not an attestation.
+
+| File | Toolchain | Result |
+| --- | --- | --- |
+| `lean/Phase1_AlbertAlgebra.lean` | Lean 4 | exit 0, zero sorry |
+| `lean/Phase2_KeySchedule.lean` | Lean 4 | exit 0, zero sorry |
+| `lean/Phase3_Security.lean` | Lean 4 | exit 0, zero sorry |
+| `lean/Phase4_Optimization.lean` | Lean 4 | exit 0, zero sorry |
+| `coq/Phase1_AlbertAlgebra.v` | Coq 8.18 | exit 0, zero Admitted |
+| `coq/Phase3_Security.v` | Coq 8.18 | exit 0, zero Admitted |
+| `coq/Phase4_Optimization.v` | Coq 8.18 | exit 0, zero Admitted |
+| `agda/Phase1_AlbertAlgebra.agda` | Agda 2.6.3 `--safe` | exit 0, zero postulate |
+| `agda/Phase3_Security.agda` | Agda 2.6.3 `--safe` | exit 0, zero postulate |
+| `agda/Phase4_Optimization.agda` | Agda 2.6.3 `--safe` | exit 0, zero postulate |
+| `c/gep_oct.c` + `c/gep_test.c` | gcc `-O2 -Wall` | all checks passed |
+
+## Build
 
 ```sh
-# Rust — 27 tests across all 4 phases
-cd rust && cargo test
+# Lean 4 (core only, no Mathlib)
+for f in lean/*.lean; do lean "$f"; done
+
+# Coq 8.18
+for f in coq/*.v; do coqc "$f"; done
+
+# Agda 2.6.3 (run from agda/ so module names resolve)
+cd agda && for f in *.agda; do agda --safe "$f"; done && cd ..
+
+# C11 reference
+gcc -O2 -Wall -o gep_test c/gep_oct.c c/gep_test.c && ./gep_test
 ```
 
-## GEP Prime
+## Open conjectures
 
-p = 2^127 − 31 ≡ 1 mod 8
+Stated in `lean/Phase3_Security.lean`. None is proved.
 
-Since p ≡ 1 mod 4, −1 is a quadratic residue mod p. The 127-bit size gives a 127-bit classical key-per-generator security level; with 16 generators the total key space is 2^2032.
+| ID | Statement |
+| --- | --- |
+| C1 | NA-HSP for F₄ requires ≥ 2^128 operations |
+| C2 | No quantum polynomial-time algorithm for NA-HSP |
+| C3 | Non-associative Gröbner requires doubly-exponential operations |
+| C4 | No efficient algorithm recovers the secret key from the public key |
+| C5 | The φ sequence is a one-way function |
+| C6 | Related-key advantage < 2^-128 |
+| C7 | Side-channel leakage = 0 |
+| C8 | GEP encryption is IND-CCA2 |
+
+## Open obligations
+
+| Obligation | State |
+| --- | --- |
+| Alternative laws (xx)y = x(xy) | Open: earlier evidence was removed with the Python reference; re-verify in Lean/Coq |
+| Norm multiplicativity N(xy) = N(x)·N(y) | Open: same |
+| Freudenthal determinant invariance under F₄ | Open |
+| Phase 2 in Coq / Agda / Isabelle | Not started |
+| Benchmarks | None published; earlier figures were withdrawn with the Python reference |
+
+## Mathematical background
+
+The octonions $\mathbb{O}$ are the largest normed division algebra. By the Hurwitz theorem the only normed division algebras over $\mathbb{R}$ are $\mathbb{R}$, $\mathbb{C}$, $\mathbb{H}$, and $\mathbb{O}$, of dimensions $1$, $2$, $4$, and $8$. Each step in the Cayley–Dickson construction surrenders a property: $\mathbb{C}$ loses order, $\mathbb{H}$ loses commutativity, and $\mathbb{O}$ loses associativity. What remains is alternativity: the subalgebra generated by any two elements is associative, expressed by $(xx)y = x(xy)$ and $(yx)x = y(xx)$ for all $x, y \in \mathbb{O}$.
+
+An octonion is written $x = x_0 e_0 + x_1 e_1 + \cdots + x_7 e_7$ with $e_0 = 1$ and $e_i^2 = -1$ for $1 \le i \le 7$. Multiplication of distinct imaginary units is governed by the Fano plane: for each oriented line $(i, j, k)$ of the seven lines
+
+$$(1,2,3),\ (1,4,5),\ (1,7,6),\ (2,4,6),\ (2,5,7),\ (3,4,7),\ (3,6,5),$$
+
+the products are $e_i e_j = e_k$, $e_j e_k = e_i$, $e_k e_i = e_j$, and reversing any product negates it. Non-associativity is concrete: $(e_1 e_2) e_4 = e_3 e_4 = e_7$, while $e_1 (e_2 e_4) = e_1 e_6 = -e_7$. This witness is the first theorem proved in every language in this repository.
+
+The Albert algebra $J_3(\mathbb{O})$ consists of $3 \times 3$ Hermitian matrices over $\mathbb{O}$:
+
+$$X = \begin{pmatrix} a & z & \bar{y} \\ \bar{z} & b & x \\ y & \bar{x} & c \end{pmatrix}, \qquad a, b, c \in \mathbb{R},\ x, y, z \in \mathbb{O}.$$
+
+Its dimension is $3 + 3 \cdot 8 = 27$: three real diagonal entries and three octonionic off-diagonal entries. With the Jordan product $X \circ Y = \tfrac{1}{2}(XY + YX)$ it is an exceptional Jordan algebra, meaning it is not isomorphic to a Jordan algebra built from an associative algebra. The Freudenthal determinant
+
+$$\det(X) = abc + 2\,\mathrm{Re}(xyz) - a|x|^2 - b|y|^2 - c|z|^2$$
+
+is a cubic form on the 27-dimensional space. On a diagonal element, where $x = y = z = 0$, it reduces to $\det(X) = abc$, which is the form checked in Phase 2.
+
+The automorphism group of $J_3(\mathbb{O})$ is the exceptional Lie group $F_4$, of dimension $52 = 3 + 28 + 21$ in the decomposition used in Phase 1. Every element of $F_4$ preserves the Jordan product, the trace form, and the Freudenthal determinant. GEP's collapse operator $\varphi$ is a secret composition of 16 such generators, $\varphi = R_{16} \circ R_{15} \circ \cdots \circ R_1$, drawn from diagonal rotations, off-diagonal rotations, and exceptional generators. Encryption moves a diagonal plaintext off the diagonal subspace; decryption applies $\varphi$ to return it. The hardness assumption is that inverting $\varphi$ without the generator sequence requires solving a hidden-subgroup-type problem in a non-associative setting, where the standard quantum Fourier sampling machinery does not directly apply. That assumption is conjecture C1/C2 below, not a theorem of this repository.
+
+All arithmetic in the formalizations is exact. Octonions are 8-tuples over $\mathbb{Z}$, the field modulus is the prime $p = 2^{127} - 31$, and no floating-point value appears in any proof. The residue $p \equiv 1 \pmod{8}$ is proved in Phase 2; since $p \equiv 1 \pmod{4}$, $-1$ is a quadratic residue modulo $p$.
+
+## Phase walkthrough
+
+### Phase 1: algebra
+
+`lean/Phase1_AlbertAlgebra.lean`, `coq/Phase1_AlbertAlgebra.v`, `agda/Phase1_AlbertAlgebra.agda`, and `isabelle/Phase1_AlbertAlgebra.thy` formalize the same core: the Fano-plane multiplication table as a function from pairs of basis indices to a sign and an index, the non-associativity witness $(e_1 e_2) e_4 = e_7 \ne -e_7 = e_1 (e_2 e_4)$, the seven identities $e_i^2 = -1$, the dimension counts $\dim F_4 = 52$ and $\dim J_3(\mathbb{O}) = 27$, and the diagonal Freudenthal determinant. The four developments are independent: the same statement proved in Lean, Coq, Agda, and Isabelle is four kernel checks of one mathematical fact, which guards against a single toolchain or encoding error silently validating a false table. The executable references `ml/Phase1_AlbertAlgebra.sml`, `modula2/Phase1_AlbertAlgebra.mod`, and `c/gep_oct.c` evaluate the same table and assert the same identities at runtime.
+
+### Phase 2: key schedule
+
+`lean/Phase2_KeySchedule.lean` defines the modulus $p = 2^{127} - 31$, proves $p \bmod 8 = 1$ and $p > 0$, fixes the generator count at 16 with indices taken modulo 16, and records the key-size arithmetic: a 256-bit seed expands to 16 generators of 128 bits each, $16 \cdot 128 = 2048$ bits of generator material. The diagonal determinant $\det(a, b, c) = abc$ and the diagonal roundtrip property are stated here. Phase 2 currently exists in Lean only; Coq, Agda, and Isabelle ports are open obligations.
+
+### Phase 3: security statements
+
+`lean/Phase3_Security.lean`, `coq/Phase3_Security.v`, `agda/Phase3_Security.agda`, and `isabelle/Phase3_Security.thy` separate what is arithmetic from what is conjectured. The arithmetic is proved: brute-force size $16 \cdot 128 = 2048$ bits; Grover query exponent $1024$ with $16000 < 2^{14}$ gates per query, giving total exponent $1024 + 14 = 1038$; the Gröbner exponent $2^{832}$ is positive, stated symbolically and never evaluated. The eight hardness conjectures C1–C8 are definitions of propositions, deliberately not theorems, so no file in this repository claims a security proof it does not contain.
+
+### Phase 4: optimization specifications
+
+`lean/Phase4_Optimization.lean`, `coq/Phase4_Optimization.v`, `agda/Phase4_Optimization.agda`, and `isabelle/Phase4_Optimization.thy` specify the streaming form of $\varphi$ (state is a fixed triple, $O(1)$ memory, streaming equals batch), the hybrid KEM roundtrip $\mathrm{decap}(\mathrm{encap}(ss)) = ss$, TLS 1.3 transcript binding injectivity on the client/server random pair, and the vector widths relevant to an octonion implementation: 8 lanes, AVX-512 width 512, NEON width 128. These are specifications with proved roundtrip properties, not a benchmarked implementation; no latency figure is published.
+
+## File-by-file index
+
+| Path | Lines | Contents |
+| --- | ---: | --- |
+| `lean/Phase1_AlbertAlgebra.lean` | 118 | Fano table, non-associativity, $e_i^2 = -1$, dimensions |
+| `lean/Phase2_KeySchedule.lean` | 44 | $p = 2^{127} - 31$, $p \equiv 1 \pmod 8$, key-size arithmetic |
+| `lean/Phase3_Security.lean` | 57 | Brute-force/Grover/Gröbner exponents, conjectures C1–C8 |
+| `lean/Phase4_Optimization.lean` | 40 | Streaming $\varphi$, KEM roundtrip, TLS transcript |
+| `coq/Phase1_AlbertAlgebra.v` | 100 | Phase 1 in Coq 8.18 |
+| `coq/Phase3_Security.v` | 58 | Phase 3 in Coq 8.18 |
+| `coq/Phase4_Optimization.v` | 48 | Phase 4 in Coq 8.18 |
+| `agda/Phase1_AlbertAlgebra.agda` | 171 | Phase 1 in Agda, builtins only |
+| `agda/Phase3_Security.agda` | 41 | Phase 3 in Agda |
+| `agda/Phase4_Optimization.agda` | 53 | Phase 4 in Agda |
+| `isabelle/Phase1_AlbertAlgebra.thy` | 135 | Phase 1 in Isabelle/HOL |
+| `isabelle/Phase3_Security.thy` | 59 | Phase 3 in Isabelle/HOL |
+| `isabelle/Phase4_Optimization.thy` | 55 | Phase 4 in Isabelle/HOL |
+| `isabelle/ROOT` | — | Isabelle session definition |
+| `c/gep_oct.h` | 13 | `oct_t`, basis product, norm, multiply, prime residue |
+| `c/gep_oct.c` | 42 | C11 Fano-plane implementation |
+| `c/gep_test.c` | 37 | C11 checks: table identities, non-associativity, residue |
+| `ml/Phase1_AlbertAlgebra.sml` | 154 | Phase 1 executable checks in Standard ML |
+| `modula2/Phase1_AlbertAlgebra.mod` | 169 | Phase 1 executable checks in Modula-2 |
+| `GEP-HALT-REPORT.md` | — | Halt conditions and gate record for the formalization |
+| `LICENSE` | — | AGPL-3.0-only |
+
+## Design rules
+
+The repository follows four rules. First, exact arithmetic only: integers and finite fields, no floating point in any proof or reference. Second, zero escape hatches: no `sorry` in Lean, no `Admitted` in Coq, no `postulate` in Agda; a statement that is not proved is labeled a conjecture or an open obligation. Third, compiler evidence over attestation: the verification table records exit codes from named toolchains, and a row is added only after the command has run. Fourth, no benchmark without a measurement: earlier latency figures produced by a removed Python reference were withdrawn rather than carried forward, and none is republished until re-measured in a compiled implementation.
+
+## Key generation, encryption, decryption
+
+Key generation draws 16 generators of $F_4$ from a 256-bit seed. Each generator carries 128 bits of choice, so the generator sequence $\varphi = R_{16} \circ \cdots \circ R_1$ ranges over a space of $2^{2048}$ sequences before seed expansion is taken into account; the effective security is bounded by the seed and by conjecture C4, not by the raw sequence count, and the repository states both numbers rather than conflating them. The public key is a commitment together with the image of a fixed test vector under $\varphi$. The secret key is the generator sequence itself, from which $\varphi^{-1} = R_1^{-1} \circ \cdots \circ R_{16}^{-1}$ is computed directly, since each generator is orthogonal and its inverse is its transpose.
+
+Encryption embeds the plaintext as a diagonal element $D$ of $J_3(\mathbb{O})$, applies a fresh random $F_4$ rotation, and then applies $\varphi^{-1}$, producing a ciphertext with nonzero off-diagonal octonionic entries. Decryption applies $\varphi$, which returns the rotated diagonal element, and reads the plaintext from the diagonal. Correctness of the roundtrip on diagonal elements is the Phase 2 property; it is a statement about the group action, not about secrecy. Secrecy rests entirely on the conjectures: that recovering the generator sequence from public data (C4), inverting $\varphi$ (C5), or solving the underlying hidden-subgroup problem classically (C1) or quantumly (C2) is infeasible, and that the resulting scheme is IND-CCA2 (C8). None of these is proved here, and the Phase 3 files are structured so that they cannot be mistaken for theorems: each conjecture is a named proposition with no proof term.
+
+The determinant invariant cuts both ways and is worth stating plainly. Because every $F_4$ element preserves $\det(X)$, the ciphertext determinant equals the plaintext determinant, so $\det$ is a known invariant an attacker can compute from either side. In the diagonal embedding $\det(D) = abc$, so one cubic equation in the plaintext entries leaks by design. Any production descendant of this construction must either mask the determinant or prove that the leaked equation is harmless under the chosen encoding; the current formalization records the invariant and does not claim the leak is closed.
+
+## Verification methodology
+
+Each language development is checked by its own kernel. Lean files use core Lean 4 with no Mathlib import, so every theorem depends only on the Lean kernel and the definitions in the file. Coq files target Coq 8.18 and close with no axioms. Agda files run under `--safe` with builtins only, which rejects postulates and unsafe pragmas at load time; they must be checked from inside `agda/` so that module names resolve to file names. The Isabelle session is defined by `isabelle/ROOT`. Executable references in C11, Standard ML, and Modula-2 assert the same basis identities at runtime, giving a differential check between the proved table and three independent implementations of it.
+
+The same mathematical statement appearing in four proof assistants is deliberate redundancy. A sign error in the Fano table, for example, would have to be made identically in Lean, Coq, Agda, and Isabelle, and then also match the C, ML, and Modula-2 tables, to survive undetected. Conversely, the redundancy has a known limit: all seven encodings descend from one table written by one author, so agreement proves consistency of transcription, not correctness of the original choice of Fano orientation. The orientation used here is the standard one listed in the background section, and the non-associativity witness fixes it up to isomorphism.
+
+Two historical corrections are recorded in the files themselves. The prime residue was originally stated as $p \equiv 5 \pmod 8$; that is false, since $2^{127} \equiv 0 \pmod 8$ and $31 \equiv 7 \pmod 8$ give $p \equiv 1 \pmod 8$, and the formalizations prove the true value. Evidence for the alternative laws and norm multiplicativity originally came from randomized trials in a Python reference; when that reference was removed, the claims were downgraded to open obligations instead of being carried as results. Both corrections follow the same rule: a claim whose evidence disappears is withdrawn, not preserved.
+
+## License
+
+AGPL-3.0-only. See [LICENSE](LICENSE).
 
 SPDX-License-Identifier: AGPL-3.0-only
