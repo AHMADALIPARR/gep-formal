@@ -13,6 +13,8 @@
 ![postulate](https://img.shields.io/badge/postulate-0-brightgreen)
 
 Human Authored, No AI Slop Permitted 
+Ahmad ALi Parr
+A. Parr — A.parr@belespritdaccord.uk
 
 ## Design rules
 
