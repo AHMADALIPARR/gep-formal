@@ -12,6 +12,12 @@
 ![Admitted](https://img.shields.io/badge/Admitted-0-brightgreen)
 ![postulate](https://img.shields.io/badge/postulate-0-brightgreen)
 
+## Design rules
+
+The repository follows four rules. First, exact arithmetic only: integers and finite fields, no floating point in any proof or reference. Second, zero escape hatches: no `sorry` in Lean, no `Admitted` in Coq, no `postulate` in Agda; a statement that is not proved is labeled a conjecture or an open obligation. Third, compiler evidence over attestation: the verification table records exit codes from named toolchains, and a row is added only after the command has run. Fourth, no benchmark without a measurement: earlier latency figures produced by a removed Python reference were withdrawn rather than carried forward, and none is republished until re-measured in a compiled implementation.
+
+
+
 ## Construction
 
 | Object | Definition |
@@ -121,10 +127,6 @@ key schedule
 ## SBOM
 
 `hardware/SBOM.cdx.json` is a CycloneDX 1.5 software bill of materials for the hardware directory. It lists every file as a component with its SHA-256 hash and AGPL-3.0-only license, records the dependency of the testbench on the RTL, and names the verified tool versions (Icarus Verilog 12.0, gcc 13.3.0) as evidence rather than requirements. There are no third-party components: every file is original to this repository, so the SBOM exists to make that auditable and to pin the exact bytes the verification results were produced from. If a hash in the SBOM does not match the file in the tree, the recorded results do not apply to that file.
-
-## Design rules
-
-The repository follows four rules. First, exact arithmetic only: integers and finite fields, no floating point in any proof or reference. Second, zero escape hatches: no `sorry` in Lean, no `Admitted` in Coq, no `postulate` in Agda; a statement that is not proved is labeled a conjecture or an open obligation. Third, compiler evidence over attestation: the verification table records exit codes from named toolchains, and a row is added only after the command has run. Fourth, no benchmark without a measurement: earlier latency figures produced by a removed Python reference were withdrawn rather than carried forward, and none is republished until re-measured in a compiled implementation.
 
 
 ## Verification methodology
