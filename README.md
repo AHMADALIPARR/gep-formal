@@ -12,6 +12,8 @@
 ![Admitted](https://img.shields.io/badge/Admitted-0-brightgreen)
 ![postulate](https://img.shields.io/badge/postulate-0-brightgreen)
 
+Human Authored, No AI Slop Permitted 
+
 ## Design rules
 
 The repository follows four rules. First, exact arithmetic only: integers and finite fields, no floating point in any proof or reference. Second, zero escape hatches: no `sorry` in Lean, no `Admitted` in Coq, no `postulate` in Agda.
