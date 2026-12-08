@@ -87,7 +87,7 @@ security statements
 
 `lean/Phase3_Security.lean`, `coq/Phase3_Security.v`, `agda/Phase3_Security.agda`, and `isabelle/Phase3_Security.thy` separate what is arithmetic from what is conjectured. The arithmetic is proved: brute-force size $16 \cdot 128 = 2048$ bits; Grover query exponent $1024$ with $16000 < 2^{14}$ gates per query, giving total exponent $1024 + 14 = 1038$; the Gröbner exponent $2^{832}$ is positive, stated symbolically and never evaluated. The eight hardness conjectures C1–C8 are definitions of propositions, deliberately not theorems, so no file in this repository claims a security proof it does not contain.
 
-### Phase 4: optimization specifications
+### optimization specifications
 
 `lean/Phase4_Optimization.lean`, `coq/Phase4_Optimization.v`, `agda/Phase4_Optimization.agda`, and `isabelle/Phase4_Optimization.thy` specify the streaming form of $\varphi$ (state is a fixed triple, $O(1)$ memory, streaming equals batch), the hybrid KEM roundtrip $\mathrm{decap}(\mathrm{encap}(ss)) = ss$, TLS 1.3 transcript binding injectivity on the client/server random pair, and the vector widths relevant to an octonion implementation: 8 lanes, AVX-512 width 512, NEON width 128. These are specifications with proved roundtrip properties, not a benchmarked implementation; no latency figure is published.
 
