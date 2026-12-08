@@ -14,8 +14,7 @@
 
 ## Design rules
 
-The repository follows four rules. First, exact arithmetic only: integers and finite fields, no floating point in any proof or reference. Second, zero escape hatches: no `sorry` in Lean, no `Admitted` in Coq, no `postulate` in Agda; a statement that is not proved is labeled a conjecture or an open obligation. Third, compiler evidence over attestation: the verification table records exit codes from named toolchains, and a row is added only after the command has run. Fourth, no benchmark without a measurement: earlier latency figures produced by a removed Python reference were withdrawn rather than carried forward, and none is republished until re-measured in a compiled implementation.
-
+The repository follows four rules. First, exact arithmetic only: integers and finite fields, no floating point in any proof or reference. Second, zero escape hatches: no `sorry` in Lean, no `Admitted` in Coq, no `postulate` in Agda; a statement that is not proved is labeled a conjecture or an open obligation. Third, compiler evidence over attestation.
 
 
 ## Construction
