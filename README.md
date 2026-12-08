@@ -105,15 +105,6 @@ $$\mathrm{Rcon}'_i = \mathrm{Rcon}_i \oplus \mathtt{0xA5}, \qquad i = 1, \dots, 
 
 The S-box itself is untouched. That placement decides the security analysis: the tweak changes the key schedule, so the cipher is AES under a different round-key derivation, and every S-box metric is exactly the AES value. Measured by `hardware/boomerang.c` over all $256 \times 256$ input pairs: differential uniformity $\mathrm{DDT}_{\max} = 4$, linear bias $\mathrm{LAT}_{\max} = 32$, algebraic degree $7$, boomerang uniformity $6$, zero fixed points. Affine input/output XOR tweaks of the S-box, alternative inversion exponents, and alternative irreducible polynomials were screened and are metric-identical, as affine-equivalence invariance predicts. A genuinely different S-box requires a non-affine-equivalent construction; the 4-bit mini-box candidates in `hardware/minibox.c` (PRESENT/GIFT layers with interleave, reverse, and rotate permutations) measured $\mathrm{DDT}_{\max}$ between $12$ and $128$ and were rejected.
 
-
-## SBOM
-
-`hardware/SBOM.cdx.json` is a CycloneDX 1.5 software bill of materials for the hardware directory. It lists every file as a component with its SHA-256 hash and AGPL-3.0-only license, records the dependency of the testbench on the RTL, and names the verified tool versions (Icarus Verilog 12.0, gcc 13.3.0) as evidence rather than requirements. There are no third-party components: every file is original to this repository, so the SBOM exists to make that auditable and to pin the exact bytes the verification results were produced from. If a hash in the SBOM does not match the file in the tree, the recorded results do not apply to that file.
-
-## Design rules
-
-The repository follows four rules. First, exact arithmetic only: integers and finite fields, no floating point in any proof or reference. Second, zero escape hatches: no `sorry` in Lean, no `Admitted` in Coq, no `postulate` in Agda; a statement that is not proved is labeled a conjecture or an open obligation. Third, compiler evidence over attestation: the verification table records exit codes from named toolchains, and a row is added only after the command has run. Fourth, no benchmark without a measurement: earlier latency figures produced by a removed Python reference were withdrawn rather than carried forward, and none is republished until re-measured in a compiled implementation.
-
 ## Key generation, encryption, decryption
 
 Key generation draws 16 generators of $F_4$ from a 256-bit seed. Each generator carries 128 bits of choice, so the generator sequence $\varphi = R_{16} \circ \cdots \circ R_1$ ranges over a space of $2^{2048}$ sequences before seed expansion is taken into account; the effective security is bounded by the seed and by conjecture C4, not by the raw sequence count, and the repository states both numbers rather than conflating them. The public key is a commitment together with the image of a fixed test vector under $\varphi$. The secret key is the generator sequence itself, from which $\varphi^{-1} = R_1^{-1} \circ \cdots \circ R_{16}^{-1}$ is computed directly, since each generator is orthogonal and its inverse is its transpose.
@@ -125,6 +116,16 @@ The determinant invariant cuts both ways and is worth stating plainly. Because e
 key schedule
 
 `lean/Phase2_KeySchedule.lean` defines the modulus $p = 2^{127} - 31$, proves $p \bmod 8 = 1$ and $p > 0$, fixes the generator count at 16 with indices taken modulo 16, and records the key-size arithmetic: a 256-bit seed expands to 16 generators of 128 bits each, $16 \cdot 128 = 2048$ bits of generator material. The diagonal determinant $\det(a, b, c) = abc$ and the diagonal roundtrip property are stated here. Phase 2 currently exists in Lean only; Coq, Agda, and Isabelle ports are open obligations.
+
+
+## SBOM
+
+`hardware/SBOM.cdx.json` is a CycloneDX 1.5 software bill of materials for the hardware directory. It lists every file as a component with its SHA-256 hash and AGPL-3.0-only license, records the dependency of the testbench on the RTL, and names the verified tool versions (Icarus Verilog 12.0, gcc 13.3.0) as evidence rather than requirements. There are no third-party components: every file is original to this repository, so the SBOM exists to make that auditable and to pin the exact bytes the verification results were produced from. If a hash in the SBOM does not match the file in the tree, the recorded results do not apply to that file.
+
+## Design rules
+
+The repository follows four rules. First, exact arithmetic only: integers and finite fields, no floating point in any proof or reference. Second, zero escape hatches: no `sorry` in Lean, no `Admitted` in Coq, no `postulate` in Agda; a statement that is not proved is labeled a conjecture or an open obligation. Third, compiler evidence over attestation: the verification table records exit codes from named toolchains, and a row is added only after the command has run. Fourth, no benchmark without a measurement: earlier latency figures produced by a removed Python reference were withdrawn rather than carried forward, and none is republished until re-measured in a compiled implementation.
+
 
 ## Verification methodology
 
