@@ -14,7 +14,7 @@
 
 Human Authored, No AI Slop Permitted 
 Ahmad ALi Parr
-A. Parr — A.parr@belespritdaccord.uk
+~ A.parr@belespritdaccord.uk
 
 ## Design rules
 
