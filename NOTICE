@@ -1,0 +1,28 @@
+GEP Formal — attribution and licensing notice
+
+Repository: https://github.com/AHMADALIPARR/gep-formal
+
+Source headers identify Copyright (C) 2026 AHMADALIPARR and
+SPDX-License-Identifier: AGPL-3.0-only.
+
+LICENSE-SNAPKITTY identifies Copyright © 2026 SnapKitty West and
+LicenseRef-Sovereign-Leviathan-SL-AGPL3-001.
+
+The existing README and release notes describe alternative licensing
+under AGPL-3.0-only or SNAPKITTY OPAQUE SOURCE LICENSE v1.0.
+Consult LICENSE and LICENSE-SNAPKITTY for their actual terms.
+This notice adds no restriction, grant, exception or license change.
+
+Published licensing contact: A. Parr, A.parr@belespritdaccord.uk.
+
+hardware/SBOM.cdx.json records original hardware file components
+and their declared licensing. It is not a repository-wide license audit.
+External proof assistants, compilers, simulators, GitHub Actions and
+YottaDB retain their respective licenses. The local YottaDB header
+is identified in source as a shim; no third-party header license
+is inferred from that description.
+
+For redistribution, inventory the actual distributed components and
+applicable attribution obligations. Preserve the original notices.
+Do not interpret this file as authorization to use trademarks or as
+an independent determination of commercial licensing rights.

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use GEP Formal in research, cite the software and the exact revision used."
+title: "GEP Formal"
+type: software
+authors:
+  - name: "AHMADALIPARR"
+repository-code: "https://github.com/AHMADALIPARR/gep-formal"
+url: "https://github.com/AHMADALIPARR/gep-formal"
+version: "1.0"
+date-released: 2026-12-05
+keywords:
+  - formal verification
+  - octonions
+  - Albert algebra
+  - cryptographic research
+  - hardware verification
